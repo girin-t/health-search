@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 몸 건강 검색 도구</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; padding: 20px; background-color: #f4f7f9; color: #333; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 20px 40px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1e88e5; }
+        .intro { text-align: center; margin-bottom: 30px; font-size: 1.1em; color: #555; }
+        .disease-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .card { background-color: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .card h3 { margin: 0; color: #1e88e5; }
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fff; margin: 15% auto; padding: 20px; border-radius: 10px; max-width: 500px; position: relative; animation: fadeIn 0.3s; }
+        .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close-button:hover, .close-button:focus { color: #000; text-decoration: none; cursor: pointer; }
+        .modal-image { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🩺 우리 몸 건강 검색 도구 🔍</h1>
+        <p class="intro">궁금한 질환을 선택하면, 어떤 기관에 문제가 생겼는지와 간단한 건강 관리법을 알 수 있어요!</p>
+
+        <div class="disease-list">
+            <div class="card" onclick="showDiseaseInfo('감기')"><h3>감기</h3></div>
+            <div class="card" onclick="showDiseaseInfo('눈병')"><h3>눈병</h3></div>
+            <div class="card" onclick="showDiseaseInfo('고혈압')"><h3>고혈압</h3></div>
+            <div class="card" onclick="showDiseaseInfo('심장마비')"><h3>심장마비</h3></div>
+            <div class="card" onclick="showDiseaseInfo('비만')"><h3>비만</h3></div>
+            <div class="card" onclick="showDiseaseInfo('소화불량')"><h3>소화불량</h3></div>
+            <div class="card" onclick="showDiseaseInfo('난청')"><h3>난청</h3></div>
+            <div class="card" onclick="showDiseaseInfo('골절')"><h3>골절</h3></div>
+            <div class="card" onclick="showDiseaseInfo('염좌')"><h3>염좌</h3></div>
+            <div class="card" onclick="showDiseaseInfo('배탈')"><h3>배탈</h3></div>
+            <div class="card" onclick="showDiseaseInfo('비염')"><h3>비염</h3></div>
+            <div class="card" onclick="showDiseaseInfo('여드름')"><h3>여드름</h3></div>
+            <div class="card" onclick="showDiseaseInfo('빈혈')"><h3>빈혈</h3></div>
+        </div>
+    </div>
+
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title"></h2>
+            <img id="modal-image" src="" alt="" class="modal-image">
+            <p><strong>관련 신체 기관:</strong> <span id="modal-organ"></span></p>
+            <p><strong>설명 및 관리법:</strong> <span id="modal-info"></span></p>
+        </div>
+    </div>
+
+    <script>
+        const diseases = {
+            '감기': {
+                organ: '코, 목, 폐 등 호흡기',
+                info: '바이러스가 코와 목에 들어가 염증을 일으키는 병이에요. 따뜻한 물을 많이 마시고, 손을 자주 씻고, 충분한 휴식을 취하면 좋아요.',
+                image: 'respiratory_system.png'
+            },
+            '눈병': {
+                organ: '눈',
+                info: '세균이나 바이러스가 눈에 들어가 가렵거나 빨갛게 되는 병이에요. 눈을 비비지 말고, 깨끗한 손으로 눈 주변을 닦고, 눈이 많이 불편하면 병원에 가야 해요.',
+                image: 'human_eye.png'
+            },
+            '고혈압': {
+                organ: '심장, 혈관',
+                info: '혈관 속 압력이 너무 높아져 심장이 힘들어지는 병이에요. 짜게 먹지 않고, 채소와 과일을 많이 먹고, 꾸준히 운동하면 좋아요.',
+                image: 'heart_and_blood_vessels.png'
+            },
+            '심장마비': {
+                organ: '심장',
+                info: '심장이 갑자기 멈춰 몸 전체에 피를 보내지 못하는 아주 위험한 상황이에요. 갑작스러운 가슴 통증이 있을 때 바로 119에 신고해야 해요. 평소에는 건강한 식습관과 운동으로 예방할 수 있어요.',
+                image: 'human_heart.png'
+            },
+            '비만': {
+                organ: '몸 전체',
+                info: '몸에 지방이 너무 많이 쌓여 건강에 문제가 생기는 상태예요. 규칙적인 시간에 골고루 먹고, 군것질을 줄이고, 매일 신나게 움직이며 운동해야 해요.',
+                image: 'overweight_boy_and_girl.png'
+            },
+            '소화불량': {
+                organ: '위, 장 등 소화 기관',
+                info: '음식을 먹은 후 속이 더부룩하거나 아픈 증상이에요. 밥을 꼭꼭 씹어 먹고, 너무 많이 먹지 않으며, 식사 후 바로 눕지 않는 것이 좋아요.',
+                image: 'human_digestive_system.png'
+            },
+            '난청': {
+                organ: '귀',
+                info: '소리를 잘 듣지 못하는 증상이에요. 시끄러운 소리를 오래 듣지 않도록 하고, 이어폰 소리를 너무 크게 하지 않아요.',
+                image: 'human_ear.png'
+            },
+            '골절': {
+                organ: '뼈',
+                info: '뼈가 부러지거나 금이 가는 것을 말해요. 다치면 움직이지 않고, 부목 등을 이용해 고정시키고, 곧바로 병원에 가야 해요.',
+                image: 'fractured_human_bone.png'
+            },
+            '염좌': {
+                organ: '관절, 인대',
+                info: '관절을 지탱하는 인대가 늘어나거나 찢어지는 부상이에요. 다친 부위를 움직이지 않고, 차가운 찜질을 해주고, 통증이 심하면 병원에 가야 해요.',
+                image: 'human_ankle_sprain.png'
+            },
+            '배탈': {
+                organ: '위, 장',
+                info: '상하거나 차가운 음식을 먹었을 때 배가 아프고 설사를 하는 증상이에요. 따뜻하게 배를 찜질하고, 설사가 멎을 때까지 기름진 음식은 피하는 것이 좋아요.',
+                image: 'human_digestive_system.png'
+            },
+            '비염': {
+                organ: '코',
+                info: '코 점막에 염증이 생겨 콧물, 코막힘, 재채기 등의 증상이 나타나는 병이에요. 실내를 깨끗하게 하고, 먼지가 많은 곳은 피하는 것이 좋아요.',
+                image: 'human_nose.png'
+            },
+            '여드름': {
+                organ: '피부',
+                info: '피부에 기름이 많이 나오거나 세균이 번식하여 뾰루지나 염증이 생기는 거예요. 얼굴을 깨끗하게 씻고, 손으로 함부로 만지지 않도록 해요.',
+                image: 'human_skin.png'
+            },
+            '빈혈': {
+                organ: '혈액',
+                info: '몸속 피 적혈구가 부족하여 어지럽거나 쉽게 피로를 느끼는 증상이에요. 철분이 많은 음식을 먹고, 규칙적인 식사를 하는 것이 중요해요.',
+                image: 'human_blood.png'
+            }
+        };
+
+        const modal = document.getElementById('myModal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalOrgan = document.getElementById('modal-organ');
+        const modalInfo = document.getElementById('modal-info');
+        const modalImage = document.getElementById('modal-image');
+        
+        function showDiseaseInfo(diseaseName) {
+            const diseaseData = diseases?.[diseaseName];
+            if (diseaseData) {
+                modalTitle.textContent = diseaseName;
+                modalOrgan.textContent = diseaseData.organ;
+                modalInfo.textContent = diseaseData.info;
+                modalImage.src = diseaseData.image || '';
+                modalImage.style.display = diseaseData.image ? 'block' : 'none';
+                modal.style.display = 'block';
+            }
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
